@@ -108,7 +108,8 @@ public class Main extends JavaPlugin implements Listener {
                 try {
                     packageVersion = (String) Class.forName("io.papermc.paper.util.MappingEnvironment").getField("LEGACY_CB_VERSION").get(null);
                 } catch (ReflectiveOperationException exception) {
-                    throw new IllegalStateException("Unexpected server version: 1." + Bukkit.getVersion() + " (" + Bukkit.getName() + ")");
+                    String[] version = Bukkit.getBukkitVersion().split("-")[0].split("\\.");
+                    packageVersion = "v" + version[0] + "_" + version[1];
                 }
             } else
                 packageVersion = getServer().getClass().getPackage().getName().substring(23);

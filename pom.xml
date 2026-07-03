@@ -16,6 +16,7 @@
     <modules>
         <module>main</module>
         <module>v1_21_R7</module>
+        <module>v26_2</module>
         <module>dist</module>
     </modules>
 

@@ -94,7 +94,11 @@ public class Translation {
     }
 
     private static void initializeLanguage(String language, File langDir, Gson gson) {
-        if (language.equals("en_us") || language.equals("fr_fr")) {
+        if (
+            language.equals("en_us") || 
+            language.equals("fr_fr") ||
+            language.equals("uk_ua")
+        ) {
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(Translation.class.getClassLoader().getResourceAsStream("lang/" + language + ".json"), StandardCharsets.UTF_8))) {
                 initializeTranslations("", gson.fromJson(reader, JsonObject.class).entrySet()).forEach((key, value) -> FORMAT_TABLE.put(language, key, value));
             } catch (IOException exception) {
@@ -132,6 +136,7 @@ public class Translation {
             List<String> languages = new ArrayList<>();
             languages.add("en_us");
             languages.add("fr_fr");
+            languages.add("uk_ua");
 
             for (File file : langDir.listFiles()) {
                 if (file.getName().endsWith(".json")) {

@@ -28,6 +28,8 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.URL;
 import java.net.URLConnection;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Main extends JavaPlugin implements Listener {
     public static NMSHandler NMS;
@@ -102,28 +104,33 @@ public class Main extends JavaPlugin implements Listener {
 
     private boolean checkVersionValidity() {
         try {
-            String packageVersion;
+            List<String> candidates = new ArrayList<>();
 
             if (Bukkit.getServer().getClass().getName().equals("org.bukkit.craftbukkit.CraftServer")) {
+                String[] version = Bukkit.getBukkitVersion().split("-")[0].split("\\.");
+
+                if (version.length >= 3)
+                    // Results in "v26_1_2" for 26.1.2
+                    candidates.add("v" + version[0] + "_" + version[1] + "_" + version[2]);
+                // Results in "v26_2" for 26.2
+                candidates.add("v" + version[0] + "_" + version[1]);
+
                 try {
-                    packageVersion = (String) Class.forName("io.papermc.paper.util.MappingEnvironment").getField("LEGACY_CB_VERSION").get(null);
-                } catch (ReflectiveOperationException exception) {
-                    String[] version = Bukkit.getBukkitVersion().split("-")[0].split("\\.");
-                    
-                    if (version.length >= 3) {
-                        // Results in "v26_1_2" for 26.1.2
-                        packageVersion = "v" + version[0] + "_" + version[1] + "_" + version[2];
-                    } else {
-                        // Results in "v26_2" for 26.2
-                        packageVersion = "v" + version[0] + "_" + version[1];
-                    }
+                    // Legacy CraftBukkit version (e.g. "v1_21_R7") for de-relocated Paper
+                    candidates.add((String) Class.forName("io.papermc.paper.util.MappingEnvironment").getField("LEGACY_CB_VERSION").get(null));
+                } catch (ReflectiveOperationException ignored) {
                 }
             } else
-                packageVersion = getServer().getClass().getPackage().getName().substring(23);
+                candidates.add(getServer().getClass().getPackage().getName().substring(23));
 
-            NMS = (NMSHandler) Class.forName("mc.dailycraft.advancedspyinventory.nms." + packageVersion + ".NMSHandler").getConstructor().newInstance();
-            return true;
-        } catch (ClassNotFoundException exception) {
+            for (String packageVersion : candidates) {
+                try {
+                    NMS = (NMSHandler) Class.forName("mc.dailycraft.advancedspyinventory.nms." + packageVersion + ".NMSHandler").getConstructor().newInstance();
+                    return true;
+                } catch (ClassNotFoundException ignored) {
+                }
+            }
+
             return false;
         } catch (Exception exception) {
             throw new RuntimeException(exception);
